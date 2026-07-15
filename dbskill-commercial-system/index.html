@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DB Skill 商业系统拆解与 KOSX 社群迁移方案">
+  <meta name="robots" content="index,follow">
+  <meta name="copyright" content="© 2026 KOSX. All rights reserved.">
+  <link rel="canonical" href="https://doublesq97-ui.github.io/kosx-growth-mvp/dbskill-commercial-system/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="当 Skill 开源，社群开始复利｜KOSX">
+  <meta property="og:description" content="DB Skill 商业系统拆解与 KOSX 社群迁移方案">
+  <meta property="og:url" content="https://doublesq97-ui.github.io/kosx-growth-mvp/dbskill-commercial-system/">
+  <title>当 Skill 开源，社群开始复利｜KOSX</title>
+  <style>
+    :root {
+      --ink: #0b0b0a;
+      --charcoal: #141412;
+      --paper: #f4f0e8;
+      --paper-2: #e9e2d7;
+      --muted: #a9a59d;
+      --muted-dark: #655f56;
+      --line-dark: rgba(255,255,255,.14);
+      --line-light: rgba(11,11,10,.18);
+      --orange: #ff5a12;
+      --orange-2: #ff7a25;
+      --orange-dark: #b83b00;
+      --white: #fffdf8;
+      --max: 1280px;
+      --pad: clamp(22px, 4vw, 68px);
+      --display: clamp(3.4rem, 9vw, 9.8rem);
+      --h2: clamp(2.2rem, 5.2vw, 5.6rem);
+      --h3: clamp(1.25rem, 2vw, 1.8rem);
+      --body: clamp(1rem, 1.25vw, 1.18rem);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--ink); }
+    body {
+      margin: 0;
+      color: var(--white);
+      background: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: var(--body);
+      line-height: 1.7;
+      overflow-x: hidden;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+    a:hover { color: var(--orange); }
+    :focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+    ::selection { background: var(--orange); color: var(--ink); }
+
+    .skip {
+      position: fixed; left: 16px; top: -80px; z-index: 100;
+      background: var(--orange); color: var(--ink); padding: 10px 14px;
+      font-weight: 800; text-decoration: none;
+    }
+    .skip:focus { top: 16px; }
+
+    .progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 90; background: rgba(255,255,255,.08); }
+    .progress > span { display: block; width: 0; height: 100%; background: var(--orange); }
+
+    .topbar {
+      position: fixed; z-index: 80; top: 3px; left: 0; right: 0;
+      min-height: 62px; display: flex; align-items: center; gap: 28px;
+      padding: 0 var(--pad); color: var(--white);
+      background: rgba(11,11,10,.92); border-bottom: 1px solid var(--line-dark);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; text-decoration: none; }
+    .brand strong { letter-spacing: -.055em; font-size: 1.45rem; }
+    .brand strong i { color: var(--orange); font-style: normal; }
+    .brand span { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .16em; }
+    .chapter-nav { margin-left: auto; display: flex; gap: 18px; overflow: auto; scrollbar-width: none; }
+    .chapter-nav::-webkit-scrollbar { display: none; }
+    .chapter-nav a { color: #aaa69f; font-size: .76rem; letter-spacing: .06em; text-decoration: none; white-space: nowrap; }
+    .chapter-nav a[aria-current="true"], .chapter-nav a:hover { color: var(--white); }
+
+    main { padding-top: 65px; }
+    .chapter {
+      min-height: 100svh; scroll-margin-top: 64px; position: relative;
+      padding: clamp(72px, 9vw, 140px) var(--pad);
+      display: flex; align-items: center; overflow: clip;
+    }
+    .chapter.light { background: var(--paper); color: var(--ink); }
+    .chapter.dark { background: var(--ink); color: var(--white); }
+    .chapter.charcoal { background: var(--charcoal); color: var(--white); }
+    .chapter > .inner { width: min(100%, var(--max)); margin: 0 auto; position: relative; z-index: 2; }
+    .chapter-no { position: absolute; right: var(--pad); top: 82px; font: 700 clamp(4rem, 11vw, 11rem)/1 ui-monospace, monospace; opacity: .045; letter-spacing: -.08em; }
+
+    .eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; font-size: .75rem; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 34px; height: 2px; background: var(--orange); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: 1.02; letter-spacing: -.045em; }
+    h1 { max-width: 1000px; margin-bottom: 32px; font-size: var(--display); font-weight: 850; }
+    h2 { max-width: 1050px; margin-bottom: 34px; font-size: var(--h2); font-weight: 820; }
+    h3 { font-size: var(--h3); }
+    .lede { max-width: 800px; color: #bbb6ae; font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.55; }
+    .light .lede, .light .muted { color: var(--muted-dark); }
+    .signal { color: var(--orange); }
+    .light .signal, .light .verdict .num, .light .chain b, .light .role b, .light .gate strong, .light .label.infer, .light td code { color: var(--orange-dark); }
+    .nowrap { white-space: nowrap; }
+
+    .hero { min-height: calc(100svh - 65px); padding-top: 68px; }
+    .hero .inner { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .55fr); align-items: center; gap: 40px; }
+    .hero h1 { max-width: 900px; font-size: clamp(3.3rem, 7.5vw, 8rem); }
+    .hero .meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 44px; color: var(--muted); font-size: .77rem; letter-spacing: .08em; text-transform: uppercase; }
+    .hero-figure { width: min(100%, 560px); aspect-ratio: 1; justify-self: end; }
+    .hero-figure svg { display: block; width: 100%; height: 100%; }
+    .orbit { transform-origin: 50% 50%; animation: orbit 22s linear infinite; }
+    .orbit.reverse { animation-direction: reverse; animation-duration: 29s; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+
+    .verdict-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-light); border-left: 1px solid var(--line-light); }
+    .verdict { min-height: 340px; padding: 28px; border-right: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); display: flex; flex-direction: column; }
+    .verdict .num { color: var(--orange); font: 700 .75rem/1 ui-monospace, monospace; }
+    .verdict h3 { margin: auto 0 18px; font-size: clamp(1.5rem, 2.4vw, 2.35rem); }
+    .verdict p { margin-bottom: 0; color: var(--muted-dark); }
+
+    .split { display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(36px, 8vw, 110px); align-items: start; }
+    .sticky-copy { position: sticky; top: 110px; }
+    .stack { border-top: 1px solid var(--line-dark); }
+    .stack-item { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding: 24px 0; border-bottom: 1px solid var(--line-dark); }
+    .stack-item b { color: var(--orange); font: 700 .8rem/1.5 ui-monospace, monospace; }
+    .stack-item h3 { margin: 0 0 8px; letter-spacing: -.025em; }
+    .stack-item p { color: var(--muted); margin: 0; }
+
+    .label { display: inline-flex; padding: 5px 9px; border: 1px solid currentColor; border-radius: 999px; font: 700 .68rem/1 ui-monospace, monospace; letter-spacing: .04em; }
+    .label.fact { color: #2c9d70; }
+    .dark .label.fact, .charcoal .label.fact { color: #79d7aa; }
+    .label.infer { color: var(--orange); }
+    .label.test { color: #4169a8; }
+
+    .deep-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-dark); border-left: 1px solid var(--line-dark); }
+    .deep-card { min-height: 290px; padding: 24px; border-right: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); }
+    .deep-card .index { color: var(--orange); font: 700 .72rem/1 ui-monospace, monospace; }
+    .deep-card h3 { margin: 68px 0 12px; font-size: 1.25rem; }
+    .deep-card p { color: var(--muted); font-size: .93rem; margin: 0; }
+
+    .chain { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line-light); }
+    .chain > div { min-height: 210px; padding: 22px; border-right: 1px solid var(--line-light); display: flex; flex-direction: column; }
+    .chain > div:last-child { border-right: 0; }
+    .chain b { color: var(--orange); font: 700 .72rem/1 ui-monospace, monospace; }
+    .chain strong { margin: auto 0 8px; font-size: 1.3rem; line-height: 1.12; }
+    .chain small { color: var(--muted-dark); line-height: 1.5; }
+    .channel-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-top: 28px; }
+    .channel { border-top: 4px solid var(--orange); padding: 18px 2px; }
+    .channel h3 { margin-bottom: 8px; }
+    .channel p { color: var(--muted-dark); }
+
+    .counter { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line-dark); border: 1px solid var(--line-dark); }
+    .counter > div { min-height: 200px; background: var(--ink); padding: 26px; }
+    .counter strong { display: block; color: var(--orange); margin-bottom: 18px; }
+    .counter p { margin: 0; color: var(--muted); }
+    .pullquote { max-width: 1100px; margin: 70px 0 0 auto; padding-left: 24px; border-left: 4px solid var(--orange); font-size: clamp(1.6rem, 3vw, 3rem); line-height: 1.25; letter-spacing: -.035em; }
+
+    .flywheel-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .wheel { position: relative; aspect-ratio: 1; width: min(100%, 600px); margin: auto; border: 1px solid var(--line-light); border-radius: 50%; }
+    .wheel-core { position: absolute; inset: 36%; border-radius: 50%; background: var(--orange); color: var(--ink); display: grid; place-items: center; text-align: center; font-weight: 900; line-height: 1.1; }
+    .wheel-node { position: absolute; width: 126px; min-height: 54px; padding: 10px; background: var(--paper); border: 1px solid var(--line-light); display: grid; place-items: center; text-align: center; font-size: .82rem; line-height: 1.25; font-weight: 760; }
+    .wheel-node:nth-of-type(2) { left: 50%; top: -20px; transform: translateX(-50%); }
+    .wheel-node:nth-of-type(3) { right: -30px; top: 18%; }
+    .wheel-node:nth-of-type(4) { right: -18px; bottom: 18%; }
+    .wheel-node:nth-of-type(5) { left: 50%; bottom: -20px; transform: translateX(-50%); }
+    .wheel-node:nth-of-type(6) { left: -30px; bottom: 18%; }
+    .wheel-node:nth-of-type(7) { left: -32px; top: 18%; }
+    .role-list { border-top: 1px solid var(--line-light); }
+    .role { display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line-light); }
+    .role b { color: var(--orange); }
+    .role span:last-child { color: var(--muted-dark); font-size: .85rem; }
+
+    .boundary { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-dark); }
+    .boundary > div { padding: 30px; min-height: 400px; }
+    .boundary > div + div { border-left: 1px solid var(--line-dark); }
+    .boundary h3 { color: var(--orange); }
+    .boundary ul, .principles { padding: 0; margin: 0; list-style: none; }
+    .boundary li { padding: 14px 0; border-bottom: 1px solid var(--line-dark); color: #c2beb6; }
+
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-light); border-left: 1px solid var(--line-light); }
+    .week { min-height: 330px; padding: 24px; border-right: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); }
+    .week b { color: var(--orange); font: 800 .75rem/1 ui-monospace, monospace; }
+    .week h3 { margin: 72px 0 14px; }
+    .week p { color: var(--muted-dark); }
+    .gates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+    .gate { padding: 16px; border: 1px solid var(--line-light); }
+    .gate strong { display: block; font-size: 1.8rem; color: var(--orange); }
+    .gate span { font-size: .85rem; color: var(--muted-dark); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-dark); border-left: 1px solid var(--line-dark); }
+    .metric { min-height: 170px; padding: 22px; border-right: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); }
+    .metric b { color: var(--orange); font-size: 2rem; letter-spacing: -.06em; }
+    .metric p { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line-light); }
+    table { width: 100%; border-collapse: collapse; min-width: 840px; font-size: .84rem; line-height: 1.45; }
+    th, td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-light); border-right: 1px solid var(--line-light); }
+    th:last-child, td:last-child { border-right: 0; }
+    th { position: sticky; top: 0; background: var(--paper-2); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+    td code { color: var(--orange); font-weight: 750; }
+    .level { font-weight: 850; white-space: nowrap; }
+
+    details { border-top: 1px solid var(--line-light); }
+    details:last-child { border-bottom: 1px solid var(--line-light); }
+    summary { cursor: pointer; padding: 18px 0; font-weight: 780; }
+    details p { color: var(--muted-dark); }
+    .source-list { columns: 2; column-gap: 40px; padding-left: 1.2em; }
+    .source-list li { break-inside: avoid; margin-bottom: 10px; }
+    .footer-note { margin-top: 54px; padding-top: 22px; border-top: 1px solid var(--line-light); color: var(--muted-dark); font-size: .82rem; }
+
+    @media (max-width: 980px) {
+      .topbar { gap: 14px; }
+      .brand span { display: none; }
+      .hero .inner, .split, .flywheel-layout { grid-template-columns: 1fr; }
+      .hero-figure { width: min(72vw, 480px); justify-self: start; }
+      .verdict-grid, .deep-grid, .metrics { grid-template-columns: repeat(2, 1fr); }
+      .chain { grid-template-columns: repeat(2, 1fr); }
+      .chain > div { border-bottom: 1px solid var(--line-light); }
+      .channel-row, .timeline { grid-template-columns: repeat(2, 1fr); }
+      .sticky-copy { position: static; }
+    }
+    @media (max-width: 640px) {
+      :root { --pad: 20px; }
+      .topbar { min-height: 56px; }
+      .chapter-nav { gap: 14px; }
+      .chapter-nav a { font-size: .68rem; }
+      main { padding-top: 59px; }
+      .chapter { min-height: auto; padding-top: 82px; padding-bottom: 82px; scroll-margin-top: 58px; }
+      .hero { min-height: calc(100svh - 59px); padding-top: 58px; padding-bottom: 44px; }
+      .hero h1 { font-size: 3.05rem; }
+      .hero .inner { gap: 24px; }
+      .hero-figure { width: min(64vw, 250px); }
+      .hero .meta { margin-top: 28px; }
+      .chapter-no { top: 64px; }
+      .verdict-grid, .deep-grid, .counter, .boundary, .timeline, .metrics { grid-template-columns: 1fr; }
+      .verdict, .deep-card, .week { min-height: auto; }
+      .verdict h3, .deep-card h3, .week h3 { margin-top: 42px; }
+      .chain { display: block; }
+      .chain > div { min-height: 140px; border-right: 0; }
+      .channel-row, .gates { grid-template-columns: 1fr; }
+      .boundary > div + div { border-left: 0; border-top: 1px solid var(--line-dark); }
+      .wheel-node { width: 104px; font-size: .7rem; }
+      .wheel-node:nth-of-type(3), .wheel-node:nth-of-type(4) { right: -12px; }
+      .wheel-node:nth-of-type(6), .wheel-node:nth-of-type(7) { left: -12px; }
+      .role { grid-template-columns: 34px 1fr; }
+      .role span:last-child { grid-column: 2; }
+      .source-list { columns: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      body { background: white; color: black; font-size: 10pt; }
+      .topbar, .progress, .skip, .hero-figure { display: none !important; }
+      main { padding: 0; }
+      .chapter, .chapter.light, .chapter.dark, .chapter.charcoal { display: block; min-height: auto; padding: 18mm 0; background: white; color: black; break-before: page; overflow: visible; }
+      .chapter:first-child { break-before: auto; }
+      .lede, .stack-item p, .deep-card p, .counter p, .boundary li, .metric p { color: #333 !important; }
+      .verdict-grid, .deep-grid, .timeline, .metrics { break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; font-size: 7.5pt; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <header class="topbar">
+    <a class="brand" href="#hero" aria-label="返回首页"><strong>KOS<i>X</i></strong><span>AI Growth Network</span></a>
+    <nav class="chapter-nav" aria-label="章节导航">
+      <a href="#verdict">判断</a><a href="#product">产品</a><a href="#deep">机制</a><a href="#business">商业</a><a href="#transfer">迁移</a><a href="#kosx">KOSX</a><a href="#pilot">试点</a><a href="#appendix">附录</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="chapter dark hero" id="hero" data-title="首页">
+      <div class="inner">
+        <div>
+          <div class="eyebrow">DB Skill × KOSX · Strategy Brief 2026</div>
+          <h1>当 Skill 开源，<br><span class="signal">社群开始复利。</span></h1>
+          <p class="lede">不是再建一座资料库，而是建立一层公共工作系统：把真实问题变成共创，把共创变成案例，把案例变成项目与成员收益。</p>
+          <div class="meta"><span>27 Skills audited</span><span>8 systems deep-dived</span><span>4-week pilot</span></div>
+        </div>
+        <div class="hero-figure" aria-hidden="true">
+          <svg viewBox="0 0 600 600" role="img">
+            <circle cx="300" cy="300" r="246" fill="none" stroke="#2a2925" stroke-width="1"/>
+            <circle cx="300" cy="300" r="182" fill="none" stroke="#3b3731" stroke-width="1" stroke-dasharray="4 9"/>
+            <g class="orbit">
+              <circle cx="300" cy="54" r="7" fill="#ff5a12"/>
+              <circle cx="546" cy="300" r="4" fill="#fffdf8"/>
+              <circle cx="300" cy="546" r="4" fill="#ff5a12"/>
+              <circle cx="54" cy="300" r="4" fill="#fffdf8"/>
+            </g>
+            <g class="orbit reverse">
+              <path d="M300 118 A182 182 0 0 1 482 300" fill="none" stroke="#ff5a12" stroke-width="3"/>
+              <path d="M300 482 A182 182 0 0 1 118 300" fill="none" stroke="#ff5a12" stroke-width="1"/>
+            </g>
+            <path d="M300 132 L452 220 L452 380 L300 468 L148 380 L148 220 Z" fill="none" stroke="#ff5a12" stroke-width="2"/>
+            <circle cx="300" cy="300" r="80" fill="#ff5a12"/>
+            <text x="300" y="294" text-anchor="middle" fill="#0b0b0a" font-size="28" font-weight="900">PUBLIC</text>
+            <text x="300" y="326" text-anchor="middle" fill="#0b0b0a" font-size="28" font-weight="900">WORK LAYER</text>
+            <g fill="#fffdf8" font-size="15" font-weight="700">
+              <text x="300" y="106" text-anchor="middle">真实问题</text><text x="496" y="210">共创</text><text x="482" y="414">案例</text><text x="300" y="518" text-anchor="middle">项目</text><text x="72" y="414">收益</text><text x="60" y="210">声誉</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter light" id="verdict" data-title="商业判断">
+      <span class="chapter-no">01</span>
+      <div class="inner">
+        <div class="eyebrow">Three separate judgments</div>
+        <h2>值得学的不是 <span class="signal">27 个文件</span>，而是一条分配价值的链。</h2>
+        <div class="verdict-grid">
+          <article class="verdict"><span class="num">01 / PRODUCT</span><h3>产品成立，价值不均</h3><p>路由、内容资产工程、诊断记忆、Agent 迁移和安全维护是真工作流；部分内容 Skill 更接近作者经验的结构化封装。</p></article>
+          <article class="verdict"><span class="num">02 / OPERATOR</span><h3>操盘者是放大器</h3><p>经验库存、人物信用、跨平台流量、案例与付费承接，把可安装工具放大为持续事件。</p></article>
+          <article class="verdict"><span class="num">03 / TRANSFER</span><h3>迁移制度，不复制人格</h3><p>KOSX 应复制“问题—共创—产品—案例—项目”的制度，不复制强口吻、阈值和非商业许可内容。</p></article>
+        </div>
+        <p class="pullquote">Skill 是变速箱，不是发动机。它必须连接经验、分发、信任与交付，才会产生商业速度。</p>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="product" data-title="产品结构">
+      <span class="chapter-no">02</span>
+      <div class="inner split">
+        <div class="sticky-copy">
+          <div class="eyebrow">What DB Skill actually is</div>
+          <h2>它不是数据库，<br>而是五层产品。</h2>
+          <p class="lede"><span class="label fact">事实</span> 27 个正式 Skill，加 1 个更新器；4,176 行知识原子；统一入口 `/dbs`；许可证为 CC BY-NC 4.0。</p>
+        </div>
+        <div class="stack">
+          <article class="stack-item"><b>01</b><div><h3>入口层</h3><p>隐藏复杂目录，让用户从“我有一个问题”开始；任务结束后再回流。</p></div></article>
+          <article class="stack-item"><b>02</b><div><h3>判断层</h3><p>商业诊断、对标、目标、问题重写与概念拆解，把泛问改成可判断变量。</p></div></article>
+          <article class="stack-item"><b>03</b><div><h3>生产层</h3><p>选题、开头、标题、共鸣、传播、口播逻辑、AI 痕迹和微信载体适配。</p></div></article>
+          <article class="stack-item"><b>04</b><div><h3>记忆层</h3><p>存档、恢复、报告、四层决策工程和连续学习，把一次回答变成长期关系。</p></div></article>
+          <article class="stack-item"><b>05</b><div><h3>基础设施层</h3><p>内容资产工程、多端迁移、真源桥接、安全扫描与可控更新。</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter charcoal" id="deep" data-title="八组机制">
+      <span class="chapter-no">03</span>
+      <div class="inner">
+        <div class="eyebrow">Eight systems worth inspecting</div>
+        <h2>真产品，藏在<span class="signal">工作流与边界</span>里。</h2>
+        <div class="deep-grid">
+          <article class="deep-card"><span class="index">01</span><h3>统一路由</h3><p>单入口降低选择负担；风险是路由器把作者偏好写成用户需求。</p></article>
+          <article class="deep-card"><span class="index">02</span><h3>商业诊断</h3><p>分阶段提问和结构化报告有效；收入、价差与渠道断言需要重做。</p></article>
+          <article class="deep-card"><span class="index">03</span><h3>内容生产</h3><p>从选题到载体的分段质量门有效；公式、平台刻板印象不可照搬。</p></article>
+          <article class="deep-card"><span class="index">04</span><h3>内容资产工程</h3><p>真源、语义单元、关系、抽样门禁和溯源，是全库最强工程之一。</p></article>
+          <article class="deep-card"><span class="index">05</span><h3>对标研究</h3><p>机制颗粒度值得学；必须加入能力适配、客户价值与伦理边界。</p></article>
+          <article class="deep-card"><span class="index">06</span><h3>决策记忆</h3><p>历史判断不被后见之明覆盖；需控制目录负担、摘要偏差和明文隐私。</p></article>
+          <article class="deep-card"><span class="index">07</span><h3>Agent 迁移</h3><p>先审计真源，再生成薄桥接，最后验证；不把复制品当多端兼容。</p></article>
+          <article class="deep-card"><span class="index">08</span><h3>安全与维护</h3><p>只读扫描、确认后隔离、可恢复；更新不碰用户存档与其他 Skill。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter light" id="business" data-title="商业链">
+      <span class="chapter-no">04</span>
+      <div class="inner">
+        <div class="eyebrow">Product flywheel × content flywheel</div>
+        <h2>免费开源，是一台<span class="signal">持续制造证据</span>的内容母机。</h2>
+        <div class="chain" aria-label="商业逻辑链">
+          <div><b>01</b><strong>经验与内容</strong><small>长期观点、案例与方法库存</small></div>
+          <div><b>02</b><strong>知识与 Skill</strong><small>结构化规则、脚本、可安装入口</small></div>
+          <div><b>03</b><strong>免费开源</strong><small>公开验证、降低首次信任成本</small></div>
+          <div><b>04</b><strong>更新与案例</strong><small>版本变化、反馈、二创、结果</small></div>
+          <div><b>05</b><strong>付费承接</strong><small>答疑群、课程、咨询与关系网络</small></div>
+        </div>
+        <div class="channel-row">
+          <article class="channel"><h3>GitHub</h3><p>产品证据：真源、安装、版本、许可证与公开校验。</p></article>
+          <article class="channel"><h3>X</h3><p>思考证据：讲逻辑、记录更新、测试商业设想、聚合高认知受众。</p></article>
+          <article class="channel"><h3>抖音</h3><p>注意力证据：大范围触达、人物与结果感、课程与私域承接。</p></article>
+        </div>
+        <p class="footer-note"><span class="label infer">推断</span> 已被充分证明的是获客、信任与关系承接能力；尚未公开证明的是一套脱离作者人格、粉丝与渠道后仍可复制的 Skill 直接收入模型。</p>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="transfer" data-title="迁移边界">
+      <span class="chapter-no">05</span>
+      <div class="inner">
+        <div class="eyebrow">Counterfactual test</div>
+        <h2>拿走粉丝、人格与渠道，<br>系统还剩下什么？</h2>
+        <div class="counter">
+          <div><strong>拿走粉丝</strong><p>仓库仍可安装，工程 Skill 仍有价值；冷启动、Star 速度、案例传播和社群获客显著变弱。</p></div>
+          <div><strong>拿走人格</strong><p>流程与脚本仍可运行；商业诊断、行动诊断和内容判断的辨识度与说服力下降。</p></div>
+          <div><strong>拿走付费群与课程</strong><p>免费产品仍可积累用户；收入承接、反馈密度与长期关系变弱。</p></div>
+          <div><strong>拿走内容库存</strong><p>现有版本仍存在；新 Skill 供给、更新叙事和经验压缩的可信度变弱。</p></div>
+        </div>
+        <p class="pullquote">直接迁移：入口、真源、边界、版本与证据链。重构迁移：诊断、内容工程、多角色与 Agent 迁移。不迁移：绝对断言、人格攻击性和非商业授权内容。</p>
+      </div>
+    </section>
+
+    <section class="chapter light" id="kosx" data-title="KOSX 模型">
+      <span class="chapter-no">06</span>
+      <div class="inner">
+        <div class="eyebrow">A network-native model</div>
+        <h2>从个人 IP 工具箱，<br>变成<span class="signal">协作网络产品</span>。</h2>
+        <div class="flywheel-layout">
+          <div class="wheel" aria-label="KOSX 迁移飞轮">
+            <div class="wheel-core">KOSX<br>PUBLIC<br>WORK</div>
+            <div class="wheel-node">真实项目问题</div><div class="wheel-node">社群共创</div><div class="wheel-node">公开薄 Skill</div><div class="wheel-node">案例与线索</div><div class="wheel-node">付费交付</div><div class="wheel-node">收益与声誉</div>
+          </div>
+          <div>
+            <p class="lede">KOSX 的结构性优势不是有更多成员，而是四类角色能在一个真实项目上形成责任分工。</p>
+            <div class="role-list">
+              <div class="role"><b>01</b><strong>AI Creator</strong><span>问题表达 · 案例内容</span></div>
+              <div class="role"><b>02</b><strong>AI Builder</strong><span>流程压缩 · 薄产品</span></div>
+              <div class="role"><b>03</b><strong>Community Builder</strong><span>测试者 · 反馈节奏</span></div>
+              <div class="role"><b>04</b><strong>Growth Partner</strong><span>客户问题 · 项目承接</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter charcoal" id="boundary" data-title="双层架构">
+      <span class="chapter-no">07</span>
+      <div class="inner">
+        <div class="eyebrow">Visible product × operating engine</div>
+        <h2>用户看见一条短路径，<br>内部运行一套<span class="signal">严谨制度</span>。</h2>
+        <div class="boundary">
+          <div><h3>用户可见层</h3><ul><li>一个问题入口</li><li>本期开放任务与角色缺口</li><li>可运行的薄 Skill / 模板 / 诊断</li><li>贡献者与版本记录</li><li>使用结果、案例与合作机会</li></ul></div>
+          <div><h3>内部运营层</h3><ul><li>选题筛选：痛点、复用、风险、承接</li><li>客户授权、脱敏、保密与冲突检查</li><li>编辑审核、测试、版本与回滚</li><li>贡献计分、署名、项目权与收益分配</li><li>合格线索判断、销售与交付分流</li></ul></div>
+        </div>
+        <p class="footer-note">公开方法、通用工具、脱敏样例与版本；保留客户数据、原始访谈、关系资源、报价成本、交付细节和未授权案例。</p>
+      </div>
+    </section>
+
+    <section class="chapter light" id="pilot" data-title="四周试点">
+      <span class="chapter-no">08</span>
+      <div class="inner">
+        <div class="eyebrow">Minimum viable pilot</div>
+        <h2>只做一个能产生<span class="signal">真实结果与线索</span>的薄产品。</h2>
+        <p class="lede"><strong>KOSX AI Growth Diagnosis Lite：</strong>提交一个真实增长流程，获得流程图、三个 Agent 化机会、第一条最小闭环、人类确认点与一项 7 天验证动作。</p>
+        <div class="timeline">
+          <article class="week"><b>WEEK 01</b><h3>选一个问题</h3><p>从真实项目选高频增长问题；确认客户授权、输入、成功与停止条件。</p></article>
+          <article class="week"><b>WEEK 02</b><h3>手工跑通</h3><p>完成 3–5 次诊断，记录重复步骤、人类判断点与失败样本。</p></article>
+          <article class="week"><b>WEEK 03</b><h3>压成薄产品</h3><p>只产品化稳定部分，发布 v0.1、使用说明、贡献记录与反馈入口。</p></article>
+          <article class="week"><b>WEEK 04</b><h3>用结果决定</h3><p>收集使用、案例和线索；决定继续、重构或停止，不以热度代替判断。</p></article>
+        </div>
+        <div class="gates">
+          <div class="gate"><strong>20</strong><span>有效启动</span></div><div class="gate"><strong>8</strong><span>完整提交</span></div><div class="gate"><strong>3</strong><span>可验证结果</span></div><div class="gate"><strong>2</strong><span>合格项目线索</span></div>
+        </div>
+        <p class="footer-note"><span class="label test">测试参数</span> 数字只用于第一轮防止虚假繁荣，不是行业标准；真实数据出现后应修订。</p>
+      </div>
+    </section>
+
+    <section class="chapter dark" id="metrics" data-title="指标治理">
+      <span class="chapter-no">09</span>
+      <div class="inner">
+        <div class="eyebrow">Governance before scale</div>
+        <h2>不让 Star、点赞和成员数，<br>代替<span class="signal">商业结果</span>。</h2>
+        <div class="metrics">
+          <div class="metric"><b>激活</b><p>有效启动 / 访问：是否真的开始。</p></div><div class="metric"><b>完成</b><p>完整提交 / 启动：入口是否清楚。</p></div><div class="metric"><b>价值</b><p>可验证结果 / 完成：是否改变行动。</p></div><div class="metric"><b>供给</b><p>独立贡献者、审核通过与一致性。</p></div><div class="metric"><b>商业</b><p>合格线索、咨询、付费项目与毛利。</p></div><div class="metric"><b>复利</b><p>案例授权、复用、转介绍与贡献回流。</p></div>
+        </div>
+        <p class="pullquote">问题先于 Skill；手工先于自动化；授权先于公开；署名先于传播；利益先于扩张；商业许可先于复用。</p>
+      </div>
+    </section>
+
+    <section class="chapter light" id="appendix" data-title="Skill 地图">
+      <span class="chapter-no">A</span>
+      <div class="inner">
+        <div class="eyebrow">Appendix · 27-skill transfer map</div>
+        <h2>全量地图：<span class="signal">拿什么，怎么改。</span></h2>
+        <p class="muted">A 可直接迁移｜B 高迁移但需重构｜C 只学习机制｜D 强依赖作者资产｜E 风险高，不建议迁移。正式 27 项之外另有 `dbs-update` 更新器。</p>
+        <div class="table-wrap" role="region" aria-label="27 Skill 全量地图" tabindex="0">
+          <table>
+            <thead><tr><th>Skill</th><th>核心任务</th><th>等级</th><th>关键边界</th></tr></thead>
+            <tbody>
+              <tr><td><code>dbs</code></td><td>单入口路由与任务后导航</td><td class="level">B</td><td>重做路由规则，避免作者偏好</td></tr>
+              <tr><td><code>dbs-diagnosis</code></td><td>商业问诊与体检</td><td class="level">B</td><td>阈值与平台定律需验证</td></tr>
+              <tr><td><code>dbs-benchmark</code></td><td>对标筛选与机制拆解</td><td class="level">C</td><td>加入能力适配、价值与伦理</td></tr>
+              <tr><td><code>dbs-slowisfast</code></td><td>长期复利路径</td><td class="level">C</td><td>不能替代现金流判断</td></tr>
+              <tr><td><code>dbs-deconstruct</code></td><td>模糊概念拆解</td><td class="level">B</td><td>理论解释不等于事实</td></tr>
+              <tr><td><code>dbs-goal</code></td><td>目标变可验收交付物</td><td class="level">A</td><td>探索期避免过早收敛</td></tr>
+              <tr><td><code>dbs-good-question</code></td><td>生成可推理问题说明</td><td class="level">A</td><td>仍需真实领域信息</td></tr>
+              <tr><td><code>dbs-content</code></td><td>内容生产诊断</td><td class="level">B</td><td>平台规律带作者偏好</td></tr>
+              <tr><td><code>dbs-hook</code></td><td>短视频开头诊断</td><td class="level">B</td><td>避免套路化与过度承诺</td></tr>
+              <tr><td><code>dbs-xhs-title</code></td><td>75 个标题公式</td><td class="level">D</td><td>时效、趋同与点击错配</td></tr>
+              <tr><td><code>dbs-resonate</code></td><td>文稿共鸣诊断</td><td class="level">B</td><td>心理归因难验证</td></tr>
+              <tr><td><code>dbs-spread</code></td><td>传播理论解码</td><td class="level">C</td><td>事后解释强于预测</td></tr>
+              <tr><td><code>dbs-script-flow</code></td><td>口播逻辑与流畅度</td><td class="level">B</td><td>划走时点只是估计</td></tr>
+              <tr><td><code>dbs-ai-check</code></td><td>AI 写作痕迹扫描</td><td class="level">B</td><td>不可声称可靠来源检测</td></tr>
+              <tr><td><code>dbs-wechat-html</code></td><td>Markdown 转微信 HTML</td><td class="level">A/B</td><td>兼容变化与许可证</td></tr>
+              <tr><td><code>dbs-content-system</code></td><td>内容结构化工程</td><td class="level">B</td><td>工程负担、阈值与非确定抽取</td></tr>
+              <tr><td><code>dbs-action</code></td><td>行动回避心理诊断</td><td class="level">E</td><td>绝对心理归因与伤害风险</td></tr>
+              <tr><td><code>dbs-learning</code></td><td>自适应连续学习</td><td class="level">B</td><td>连续生成不等于学习效果</td></tr>
+              <tr><td><code>dbs-decision</code></td><td>四层决策知识工程</td><td class="level">B</td><td>目录负担与明文隐私</td></tr>
+              <tr><td><code>dbs-save</code></td><td>结构化诊断存档</td><td class="level">A</td><td>摘要偏差与本地明文</td></tr>
+              <tr><td><code>dbs-restore</code></td><td>恢复上次上下文</td><td class="level">A</td><td>记录不等于事实</td></tr>
+              <tr><td><code>dbs-report</code></td><td>合并存档成报告</td><td class="level">A</td><td>需脱敏与授权</td></tr>
+              <tr><td><code>dbs-chatroom</code></td><td>多人物模拟讨论</td><td class="level">C</td><td>人物失真与权威错觉</td></tr>
+              <tr><td><code>dbs-chatroom-austrian</code></td><td>奥派经济学聊天室</td><td class="level">D</td><td>强理论偏向</td></tr>
+              <tr><td><code>dbs-agent-migration</code></td><td>多端 Agent 工作台迁移</td><td class="level">B</td><td>宿主变化与文件操作</td></tr>
+              <tr><td><code>dbs-bridge</code></td><td>单一真源、多端桥接</td><td class="level">A/B</td><td>全局软链与路径兼容</td></tr>
+              <tr><td><code>dbs-skill-cleaner</code></td><td>本地安全扫描与隔离</td><td class="level">B</td><td>静态误报，不等于安全认证</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter light" id="sources" data-title="证据来源">
+      <span class="chapter-no">B</span>
+      <div class="inner">
+        <div class="eyebrow">Evidence ledger</div>
+        <h2>重大结论，必须知道<span class="signal">证据边界</span>。</h2>
+        <details open><summary>事实：产品、数量、许可证与公开入口</summary><p>27 个正式 Skill、4,176 行知识原子、额外更新器、安装路径与 CC BY-NC 4.0 均来自公开仓库核对。GitHub 数据为 2026-07-15 时点快照，会继续变化。</p></details>
+        <details><summary>作者公开主张：收入、播放与商业效果</summary><p>“至少七位数”“18 小时约 4,000 元”“用户约 93 万播放”等均为作者公开自述，未独立审计，不作为产品因果证明。</p></details>
+        <details><summary>推断：渠道分工与 KOSX 迁移性</summary><p>GitHub / X / 抖音的分工来自近期公开内容结构；KOSX 的网络模型来自现有四角色定位，必须由四周试点证伪或确认。</p></details>
+        <ul class="source-list">
+          <li><a href="https://github.com/dontbesilent2025/dbskill">DB Skill 仓库与 README</a></li>
+          <li><a href="https://github.com/dontbesilent2025/dbskill/blob/main/docs/%E6%96%B0%E6%89%8B%E5%85%A5%E9%97%A8.md">27 Skill 新手目录</a></li>
+          <li><a href="https://github.com/dontbesilent2025/dbskill/blob/main/LICENSE">CC BY-NC 4.0 许可证</a></li>
+          <li><a href="https://x.com/dontbesilent">栋哥 X 主页</a></li>
+          <li><a href="https://x.com/dontbesilent/status/2075436465979576393">开源商业模式长文</a></li>
+          <li><a href="https://x.com/dontbesilent/status/2076243315650154531">免费 Skill 与答疑群公开帖</a></li>
+          <li><a href="https://x.com/dontbesilent/status/2075452488371810546">免费产品获客公开帖</a></li>
+          <li><a href="https://www.douyin.com/user/MS4wLjABAAAA6S1IqPN_vfnt9xpQEer4lip2Z787TlIG9N9fsOrAQvA">栋哥抖音公开主页</a></li>
+        </ul>
+        <p class="footer-note">本报告只使用公开仓库、公开内容与 KOSX 现有定位材料。未推测作者动机，也未把 KOS International 其他业务自动等同于 KOSX 社群业务。</p>
+        <p class="footer-note"><strong>版权与使用：</strong>© 2026 KOSX. All rights reserved. 本页面公开发布，可分享页面链接；报告内容并未以开源许可证发布。未经书面许可，不得复制、改编、再发布或用于商业用途。</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const bar = document.getElementById('progressBar');
+      const links = [...document.querySelectorAll('.chapter-nav a')];
+      const targets = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      const update = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const value = max > 0 ? Math.min(1, scrollY / max) : 0;
+        bar.style.width = `${value * 100}%`;
+        let active = targets[0];
+        for (const section of targets) if (section.getBoundingClientRect().top <= innerHeight * .38) active = section;
+        links.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === `#${active?.id}` ? 'true' : 'false'));
+      };
+      addEventListener('scroll', update, { passive: true });
+      addEventListener('resize', update);
+      update();
+    })();
+  </script>
+</body>
+</html>
